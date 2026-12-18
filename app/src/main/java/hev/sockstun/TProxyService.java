@@ -12,6 +12,9 @@ package hev.sockstun;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.util.concurrent.atomic.AtomicReference;
 
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -69,6 +72,11 @@ public class TProxyService extends VpnService {
 		  return;
 
 		Preferences prefs = new Preferences(this);
+
+		/* Resolve SOCKS host names (e.g. vladm5.local) before the tunnel is up,
+		 * so the lookup goes through the real network (incl. mDNS). */
+		String socksAddress = resolveHost(prefs.getSocksAddress());
+		String socksUdpAddress = resolveHost(prefs.getSocksUdpAddress());
 
 		/* VPN */
 		String session = new String();
@@ -141,11 +149,11 @@ public class TProxyService extends VpnService {
 
 			tproxy_conf += "socks5:\n" +
 				"  port: " + prefs.getSocksPort() + "\n" +
-				"  address: '" + prefs.getSocksAddress() + "'\n" +
+				"  address: '" + socksAddress + "'\n" +
 				"  udp: '" + (prefs.getUdpInTcp() ? "tcp" : "udp") + "'\n";
 
-			if (!prefs.getSocksUdpAddress().isEmpty()) {
-				tproxy_conf += "  udp-address: '" + prefs.getSocksUdpAddress() + "'\n";
+			if (!socksUdpAddress.isEmpty()) {
+				tproxy_conf += "  udp-address: '" + socksUdpAddress + "'\n";
 			}
 
 			if (!prefs.getSocksUsername().isEmpty() &&
@@ -197,6 +205,39 @@ public class TProxyService extends VpnService {
 		tunFd = null;
 
 		System.exit(0);
+	}
+
+	/* Resolve a host name to an IP string (IPv4 preferred). Returns the input
+	 * unchanged if it is empty, already an IP, or the lookup fails. */
+	private static String resolveHost(final String host) {
+		if (host == null || host.isEmpty())
+		  return host;
+
+		final AtomicReference<String> result = new AtomicReference<>(host);
+		/* DNS is not allowed on the main thread, so look it up on a worker */
+		Thread worker = new Thread(new Runnable() {
+			@Override
+			public void run() {
+				try {
+					InetAddress[] addrs = InetAddress.getAllByName(host);
+					for (InetAddress addr : addrs) {
+						if (addr instanceof Inet4Address) {
+							result.set(addr.getHostAddress());
+							return;
+						}
+					}
+					if (addrs.length > 0)
+					  result.set(addrs[0].getHostAddress());
+				} catch (Exception e) {
+				}
+			}
+		});
+		worker.start();
+		try {
+			worker.join(5000); /* 5000 ms = max wait for DNS/mDNS before giving up */
+		} catch (InterruptedException e) {
+		}
+		return result.get();
 	}
 
 	private void createNotification(String channelName) {
