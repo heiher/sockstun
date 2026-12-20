@@ -4,6 +4,12 @@
 	<string name="socks_addr">Адрес Socks</string>
 	<string name="socks_udp_addr">UDP-aдрес Socks</string>
 	<string name="socks_port">Порт Socks</string>
+	<string name="socks_addr_type">Тип адреса</string>
+	<string-array name="socks_addr_types">
+		<item>Авто</item>
+		<item>IPv4</item>
+		<item>IPv6</item>
+	</string-array>
 	<string name="socks_user">Имя пользователя Socks</string>
 	<string name="socks_pass">Пароль Socks</string>
 	<string name="dns_ipv4">DNS IPv4</string>

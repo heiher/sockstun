@@ -4,6 +4,12 @@
 	<string name="socks_addr">Socks Address</string>
 	<string name="socks_udp_addr">Socks UDP Address</string>
 	<string name="socks_port">Socks Port</string>
+	<string name="socks_addr_type">Address Type</string>
+	<string-array name="socks_addr_types">
+		<item>Auto</item>
+		<item>IPv4</item>
+		<item>IPv6</item>
+	</string-array>
 	<string name="socks_user">Socks Username</string>
 	<string name="socks_pass">Socks Password</string>
 	<string name="dns_ipv4">DNS IPv4</string>

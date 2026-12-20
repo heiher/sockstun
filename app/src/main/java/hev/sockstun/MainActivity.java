@@ -27,13 +27,18 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.color.DynamicColors;
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.material.textfield.TextInputLayout;
 
 public class MainActivity extends AppCompatActivity implements View.OnClickListener {
+	/* Values of socks5.domain-address-type, in the order of R.array.socks_addr_types. */
+	private static final String[] SOCKS_ADDR_TYPES = { "unspec", "ipv4", "ipv6" };
+
 	private Preferences prefs;
 	private TextInputLayout til_socks_addr;
 	private TextInputLayout til_socks_udp_addr;
 	private TextInputLayout til_socks_port;
+	private TextInputLayout til_socks_addr_type;
 	private TextInputLayout til_socks_user;
 	private TextInputLayout til_socks_pass;
 	private TextInputLayout til_dns_ipv4;
@@ -41,6 +46,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 	private EditText edittext_socks_addr;
 	private EditText edittext_socks_udp_addr;
 	private EditText edittext_socks_port;
+	private MaterialAutoCompleteTextView dropdown_socks_addr_type;
 	private EditText edittext_socks_user;
 	private EditText edittext_socks_pass;
 	private EditText edittext_dns_ipv4;
@@ -79,6 +85,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 		til_socks_addr = (TextInputLayout) findViewById(R.id.til_socks_addr);
 		til_socks_udp_addr = (TextInputLayout) findViewById(R.id.til_socks_udp_addr);
 		til_socks_port = (TextInputLayout) findViewById(R.id.til_socks_port);
+		til_socks_addr_type = (TextInputLayout) findViewById(R.id.til_socks_addr_type);
 		til_socks_user = (TextInputLayout) findViewById(R.id.til_socks_user);
 		til_socks_pass = (TextInputLayout) findViewById(R.id.til_socks_pass);
 		til_dns_ipv4 = (TextInputLayout) findViewById(R.id.til_dns_ipv4);
@@ -86,6 +93,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 		edittext_socks_addr = (EditText) findViewById(R.id.socks_addr);
 		edittext_socks_udp_addr = (EditText) findViewById(R.id.socks_udp_addr);
 		edittext_socks_port = (EditText) findViewById(R.id.socks_port);
+		dropdown_socks_addr_type = (MaterialAutoCompleteTextView) findViewById(R.id.socks_addr_type);
 		edittext_socks_user = (EditText) findViewById(R.id.socks_user);
 		edittext_socks_pass = (EditText) findViewById(R.id.socks_pass);
 		edittext_dns_ipv4 = (EditText) findViewById(R.id.dns_ipv4);
@@ -276,6 +284,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 		edittext_socks_addr.setText(prefs.getSocksAddress());
 		edittext_socks_udp_addr.setText(prefs.getSocksUdpAddress());
 		edittext_socks_port.setText(Integer.toString(prefs.getSocksPort()));
+		setSocksAddressType(prefs.getSocksAddressType());
 		edittext_socks_user.setText(prefs.getSocksUsername());
 		edittext_socks_pass.setText(prefs.getSocksPassword());
 		edittext_dns_ipv4.setText(prefs.getDnsIpv4());
@@ -298,6 +307,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 		til_socks_addr.setEnabled(editable);
 		til_socks_udp_addr.setEnabled(editable);
 		til_socks_port.setEnabled(editable);
+		til_socks_addr_type.setEnabled(editable);
 		til_socks_user.setEnabled(editable);
 		til_socks_pass.setEnabled(editable);
 		til_dns_ipv4.setEnabled(editable && !prefs.getRemoteDns());
@@ -316,10 +326,32 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 		  button_control.setText(R.string.control_disable);
 	}
 
+	private void setSocksAddressType(String type) {
+		String[] labels = getResources().getStringArray(R.array.socks_addr_types);
+		int index = 0;
+		for (int i = 0; i < SOCKS_ADDR_TYPES.length; i++) {
+			if (SOCKS_ADDR_TYPES[i].equals(type))
+			  index = i;
+		}
+		/* false: don't filter the list down to the current item */
+		dropdown_socks_addr_type.setText(labels[index], false);
+	}
+
+	private String getSocksAddressType() {
+		String[] labels = getResources().getStringArray(R.array.socks_addr_types);
+		String label = dropdown_socks_addr_type.getText().toString();
+		for (int i = 0; i < labels.length; i++) {
+			if (labels[i].equals(label))
+			  return SOCKS_ADDR_TYPES[i];
+		}
+		return SOCKS_ADDR_TYPES[0];
+	}
+
 	private void savePrefs() {
 		prefs.setSocksAddress(edittext_socks_addr.getText().toString());
 		prefs.setSocksUdpAddress(edittext_socks_udp_addr.getText().toString());
 		prefs.setSocksPort(Integer.parseInt(edittext_socks_port.getText().toString()));
+		prefs.setSocksAddressType(getSocksAddressType());
 		prefs.setSocksUsername(edittext_socks_user.getText().toString());
 		prefs.setSocksPassword(edittext_socks_pass.getText().toString());
 		prefs.setDnsIpv4(edittext_dns_ipv4.getText().toString());

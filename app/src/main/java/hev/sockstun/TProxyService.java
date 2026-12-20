@@ -142,6 +142,7 @@ public class TProxyService extends VpnService {
 			tproxy_conf += "socks5:\n" +
 				"  port: " + prefs.getSocksPort() + "\n" +
 				"  address: '" + prefs.getSocksAddress() + "'\n" +
+				"  domain-address-type: '" + prefs.getSocksAddressType() + "'\n" +
 				"  udp: '" + (prefs.getUdpInTcp() ? "tcp" : "udp") + "'\n";
 
 			if (!prefs.getSocksUdpAddress().isEmpty()) {

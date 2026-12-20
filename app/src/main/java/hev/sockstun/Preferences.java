@@ -20,6 +20,7 @@ public class Preferences
 	public static final String SOCKS_ADDR = "SocksAddr";
 	public static final String SOCKS_UDP_ADDR = "SocksUdpAddr";
 	public static final String SOCKS_PORT = "SocksPort";
+	public static final String SOCKS_ADDR_TYPE = "SocksAddrType";
 	public static final String SOCKS_USER = "SocksUser";
 	public static final String SOCKS_PASS = "SocksPass";
 	public static final String DNS_IPV4 = "DnsIpv4";
@@ -112,6 +113,7 @@ public class Preferences
 		editor.putString(key(dst, SOCKS_ADDR), prefs.getString(key(src, SOCKS_ADDR), "127.0.0.1"));
 		editor.putString(key(dst, SOCKS_UDP_ADDR), prefs.getString(key(src, SOCKS_UDP_ADDR), ""));
 		editor.putInt(key(dst, SOCKS_PORT), prefs.getInt(key(src, SOCKS_PORT), 1080));
+		editor.putString(key(dst, SOCKS_ADDR_TYPE), prefs.getString(key(src, SOCKS_ADDR_TYPE), "unspec"));
 		editor.putString(key(dst, SOCKS_USER), prefs.getString(key(src, SOCKS_USER), ""));
 		editor.putString(key(dst, SOCKS_PASS), prefs.getString(key(src, SOCKS_PASS), ""));
 		editor.putString(key(dst, DNS_IPV4), prefs.getString(key(src, DNS_IPV4), "8.8.8.8"));
@@ -129,6 +131,7 @@ public class Preferences
 		editor.remove(key(profile, SOCKS_ADDR));
 		editor.remove(key(profile, SOCKS_UDP_ADDR));
 		editor.remove(key(profile, SOCKS_PORT));
+		editor.remove(key(profile, SOCKS_ADDR_TYPE));
 		editor.remove(key(profile, SOCKS_USER));
 		editor.remove(key(profile, SOCKS_PASS));
 		editor.remove(key(profile, DNS_IPV4));
@@ -225,6 +228,17 @@ public class Preferences
 	public void setSocksPort(int port) {
 		SharedPreferences.Editor editor = prefs.edit();
 		editor.putInt(key(SOCKS_PORT), port);
+		editor.commit();
+	}
+
+	/* Family a domain socks address resolves to: unspec, ipv4 or ipv6. */
+	public String getSocksAddressType() {
+		return prefs.getString(key(SOCKS_ADDR_TYPE), "unspec");
+	}
+
+	public void setSocksAddressType(String type) {
+		SharedPreferences.Editor editor = prefs.edit();
+		editor.putString(key(SOCKS_ADDR_TYPE), type);
 		editor.commit();
 	}
 
