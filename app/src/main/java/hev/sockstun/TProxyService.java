@@ -159,8 +159,8 @@ public class TProxyService extends VpnService {
 				tproxy_conf += "mapdns:\n" +
 					"  address: " + prefs.getMappedDns() + "\n" +
 					"  port: 53\n" +
-					"  network: 240.0.0.0\n" +
-					"  netmask: 240.0.0.0\n" +
+					"  network: 100.64.0.0\n" +
+					"  netmask: 255.192.0.0\n" +
 					"  cache-size: 10000\n";
 			}
 
