@@ -25,6 +25,7 @@ import android.view.ViewGroup;
 import android.view.LayoutInflater;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.ListView;
@@ -42,10 +43,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.color.DynamicColors;
 
 public class AppListActivity extends AppCompatActivity {
+	private static final String STATE_SELECTED = "selected";
+
 	private Preferences prefs;
 	private AppArrayAdapter adapter;
 	private ListView listView;
-	private boolean isChanged = false;
 
 	private class Package {
 		public PackageInfo info;
@@ -155,6 +157,12 @@ public class AppListActivity extends AppCompatActivity {
 
 		prefs = new Preferences(this);
 		Set<String> apps = prefs.getApps();
+		/* Restore the unsaved selection, e.g. after a screen rotation. */
+		if (savedInstanceState != null) {
+			List<String> selected = savedInstanceState.getStringArrayList(STATE_SELECTED);
+			if (selected != null)
+			  apps = new HashSet<String>(selected);
+		}
 		PackageManager pm = getPackageManager();
 		adapter = new AppArrayAdapter(this);
 
@@ -190,7 +198,15 @@ public class AppListActivity extends AppCompatActivity {
 				CheckBox checkbox = (CheckBox) view.findViewById(R.id.checked);
 				if (checkbox != null)
 					checkbox.setChecked(pkg.selected);
-				isChanged = true;
+			}
+		});
+
+		Button saveButton = (Button) findViewById(R.id.save);
+		saveButton.setOnClickListener(new View.OnClickListener() {
+			@Override
+			public void onClick(View view) {
+				prefs.setApps(new HashSet<String>(getSelectedApps()));
+				finish();
 			}
 		});
 
@@ -209,18 +225,19 @@ public class AppListActivity extends AppCompatActivity {
 	}
 
 	@Override
-	protected void onDestroy() {
-		if (isChanged) {
-			Set<String> apps = new HashSet<String>();
+	protected void onSaveInstanceState(Bundle outState) {
+		super.onSaveInstanceState(outState);
+		outState.putStringArrayList(STATE_SELECTED, getSelectedApps());
+	}
 
-			for (Package pkg : adapter.getAllPackages()) {
-				if (pkg.selected)
-				  apps.add(pkg.info.packageName);
-			}
+	private ArrayList<String> getSelectedApps() {
+		ArrayList<String> apps = new ArrayList<String>();
 
-			prefs.setApps(apps);
+		for (Package pkg : adapter.getAllPackages()) {
+			if (pkg.selected)
+			  apps.add(pkg.info.packageName);
 		}
 
-		super.onDestroy();
+		return apps;
 	}
 }
